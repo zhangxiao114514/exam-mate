@@ -1,5 +1,5 @@
-import React from 'react';
-import { Card, Typography, Button, Row, Col, Statistic, Space, Avatar, List, Tag } from 'antd';
+import React, { useState } from 'react';
+import { Card, Typography, Button, Row, Col, Statistic, Space, Avatar, List, Tag, Spin } from 'antd';
 import {
   HomeOutlined,
   UserOutlined,
@@ -10,9 +10,10 @@ import {
   TeamOutlined,
   BarChartOutlined,
   ArrowUpOutlined,
-  ArrowDownOutlined
+  ArrowDownOutlined,
+  ReloadOutlined
 } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const { Title, Text } = Typography;
 
@@ -40,6 +41,7 @@ const themeVars = {
 
 // 统计数据类型
 interface StatCardProps {
+  id?: string;
   title: string;
   value: number | string;
   icon: React.ReactNode;
@@ -50,6 +52,7 @@ interface StatCardProps {
 
 // 统计数据类型定义
 interface StatItem {
+  id: string;
   title: string;
   value: number | string;
   icon: React.ReactNode;
@@ -60,6 +63,7 @@ interface StatItem {
 
 // 功能入口数据类型定义
 interface FeatureItem {
+  id: string;
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -70,6 +74,14 @@ interface FeatureItem {
 
 // 统计卡片组件 - 使用React.memo优化
 const StatCard = React.memo<StatCardProps>(({ title, value, icon, color, trend, link }) => {
+  const navigate = useNavigate();
+  
+  const handleClick = () => {
+    if (link) {
+      navigate(link);
+    }
+  };
+  
   return (
     <Card
       hoverable
@@ -80,11 +92,7 @@ const StatCard = React.memo<StatCardProps>(({ title, value, icon, color, trend, 
         border: `1px solid ${themeVars.borderColor}`,
         cursor: link ? 'pointer' : 'default'
       }}
-      onClick={() => {
-        if (link) {
-          window.location.href = link;
-        }
-      }}
+      onClick={handleClick}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
@@ -123,7 +131,23 @@ const StatCard = React.memo<StatCardProps>(({ title, value, icon, color, trend, 
 });
 
 // 功能入口卡片组件 - 使用React.memo优化
+interface FeatureCardProps {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  color: string;
+  link: string;
+  count?: number;
+}
+
 const FeatureCard = React.memo<FeatureCardProps>(({ title, description, icon, color, link, count }) => {
+  const navigate = useNavigate();
+  
+  const handleClick = () => {
+    navigate(link);
+  };
+  
   return (
     <Card
       hoverable
@@ -134,7 +158,7 @@ const FeatureCard = React.memo<FeatureCardProps>(({ title, description, icon, co
         border: `1px solid ${themeVars.borderColor}`,
         cursor: 'pointer'
       }}
-      onClick={() => { window.location.href = link; }}
+      onClick={handleClick}
       cover={
         <div style={{
           display: 'flex',
@@ -193,19 +217,40 @@ interface ActivityItem {
 }
 
 const Dashboard: React.FC = () => {
-  // 使用useMemo优化模拟数据，避免不必要的重计算
-  const statistics = React.useMemo<StatItem[]>(() => [
-    { title: '总用户数', value: 1234, icon: <UserOutlined />, color: themeVars.primaryColor, trend: 15, link: '/users' },
-    { title: '题库数量', value: 567, icon: <BookOutlined />, color: themeVars.successColor, trend: 8, link: '/question-bank' },
-    { title: '考试数量', value: 89, icon: <ScheduleOutlined />, color: themeVars.warningColor, trend: -2, link: '/exam-management' },
-    { title: '答题卡数量', value: 123, icon: <FileTextOutlined />, color: themeVars.infoColor, trend: 10, link: '/answer-sheets' },
-    { title: '已评分数量', value: 456, icon: <CheckCircleOutlined />, color: themeVars.dangerColor, trend: 20, link: '/scoring' },
-    { title: '班级数量', value: 23, icon: <TeamOutlined />, color: '#722ed1', trend: 5, link: '/class-management' }
-  ], []);
+  // 状态管理
+  const [refreshing, setRefreshing] = useState(false);
+  
+  // 模拟API数据获取
+  const fetchDashboardData = async () => {
+    setRefreshing(true);
+    try {
+      // 模拟API请求延迟
+      await new Promise(resolve => setTimeout(resolve, 500));
+      // 实际项目中，这里会调用API获取最新数据
+      // const response = await dashboardApi.getDashboardData();
+      // setStatistics(response.statistics);
+      // setFeatures(response.features);
+      // setRecentActivities(response.recentActivities);
+    } catch (error) {
+      console.error('Failed to fetch dashboard data:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
-  // 使用useMemo优化功能入口数据
-  const features = React.useMemo<FeatureItem[]>(() => [
+  // 初始数据 - 在实际项目中，这些数据会从API获取
+  const initialStatistics: StatItem[] = [
+    { id: 'users', title: '总用户数', value: 1234, icon: <UserOutlined />, color: themeVars.primaryColor, trend: 15, link: '/users' },
+    { id: 'questions', title: '题库数量', value: 567, icon: <BookOutlined />, color: themeVars.successColor, trend: 8, link: '/question-bank' },
+    { id: 'exams', title: '考试数量', value: 89, icon: <ScheduleOutlined />, color: themeVars.warningColor, trend: -2, link: '/exam-management' },
+    { id: 'answerSheets', title: '答题卡数量', value: 123, icon: <FileTextOutlined />, color: themeVars.infoColor, trend: 10, link: '/answer-sheets' },
+    { id: 'scored', title: '已评分数量', value: 456, icon: <CheckCircleOutlined />, color: themeVars.dangerColor, trend: 20, link: '/scoring' },
+    { id: 'classes', title: '班级数量', value: 23, icon: <TeamOutlined />, color: '#722ed1', trend: 5, link: '/class-management' }
+  ];
+
+  const initialFeatures: FeatureItem[] = [
     {
+      id: 'question-bank',
       title: '题库管理',
       description: '创建、编辑和管理题库，支持多种题型和批量操作',
       icon: <BookOutlined />,
@@ -214,6 +259,7 @@ const Dashboard: React.FC = () => {
       count: 567
     },
     {
+      id: 'exam-management',
       title: '考试管理',
       description: '创建考试、管理场次、设置时间和参与人员',
       icon: <ScheduleOutlined />,
@@ -222,6 +268,7 @@ const Dashboard: React.FC = () => {
       count: 89
     },
     {
+      id: 'answer-sheets',
       title: '答题卡管理',
       description: '生成、分发和收集答题卡，支持在线作答',
       icon: <FileTextOutlined />,
@@ -230,6 +277,7 @@ const Dashboard: React.FC = () => {
       count: 123
     },
     {
+      id: 'scoring',
       title: '评分管理',
       description: '自动评分和人工评分，生成详细的评分报告',
       icon: <CheckCircleOutlined />,
@@ -237,10 +285,9 @@ const Dashboard: React.FC = () => {
       link: '/scoring',
       count: 456
     }
-  ], []);
+  ];
 
-  // 使用useMemo优化最近活动数据
-  const recentActivities = React.useMemo<ActivityItem[]>(() => [
+  const initialRecentActivities: ActivityItem[] = [
     {
       id: '1',
       title: '创建了新考试',
@@ -277,7 +324,12 @@ const Dashboard: React.FC = () => {
       type: 'user',
       color: themeVars.primaryColor
     }
-  ], []);
+  ];
+
+  // 使用useMemo优化数据，避免不必要的重计算
+  const statistics = React.useMemo(() => initialStatistics, []);
+  const features = React.useMemo(() => initialFeatures, []);
+  const recentActivities = React.useMemo(() => initialRecentActivities, []);
 
   return (
     <div style={{ width: '100%' }}>
@@ -296,17 +348,32 @@ const Dashboard: React.FC = () => {
           <Button type="primary" size="middle">
             <BarChartOutlined /> 查看数据报告
           </Button>
-          <Button size="middle">
+          <Button 
+            size="middle" 
+            icon={<ReloadOutlined spin={refreshing} />}
+            onClick={fetchDashboardData}
+            loading={refreshing}
+          >
             刷新数据
           </Button>
         </Space>
       </div>
+      
+      {/* 数据加载指示器 */}
+      {refreshing && (
+        <div style={{ 
+          marginBottom: themeVars.spacing.lg, 
+          textAlign: 'center'
+        }}>
+          <Spin tip="正在刷新数据..." />
+        </div>
+      )}
 
       {/* 统计卡片 */}
       <Row gutter={[themeVars.spacing.md, themeVars.spacing.md]} style={{ marginBottom: themeVars.spacing.lg }}>
-        {statistics.map((stat, index) => (
+        {statistics.map((stat) => (
           <Col
-            key={index}
+            key={stat.id as string}
             xs={24}
             sm={12}
             md={8}
@@ -340,14 +407,15 @@ const Dashboard: React.FC = () => {
             }}
           >
             <Row gutter={[themeVars.spacing.md, themeVars.spacing.md]}>
-              {features.map((feature, index) => (
+              {features.map((feature) => (
                 <Col
-                  key={index}
+                  key={feature.id}
                   xs={24}
                   sm={12}
                   lg={12}
                 >
                   <FeatureCard
+                    id={feature.id}
                     title={feature.title}
                     description={feature.description}
                     icon={feature.icon}
