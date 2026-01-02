@@ -1,0 +1,49 @@
+# FastAPI框架
+fastapi==0.104.1
+uvicorn[standard]==0.24.0.post1
+
+# 数据库相关
+SQLAlchemy==2.0.23
+# 以下是PostgreSQL驱动的两种选择，任选其一即可
+
+# 选项1: 使用psycopg2-binary（推荐，性能更好）
+# 在Windows上安装时需要使用--only-binary标志：
+# pip install psycopg2-binary --only-binary :all:
+# psycopg2-binary==2.9.9
+
+# 选项2: 使用纯Python的pg8000（无需编译，适合Windows）
+# 如果psycopg2-binary安装失败，可以注释掉上面一行，取消注释下面一行
+pg8000==1.29.4
+
+# 认证相关
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# 数据验证
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# 缓存
+redis[hiredis]==5.0.1
+
+# 异步任务处理
+celery==5.3.6
+
+# 安全相关
+# 使用python-gnupg，纯Python库，通过调用GPG命令行工具工作
+python-gnupg==0.5.2
+
+# 日志
+loguru==0.7.2
+
+# API文档和工具
+python-multipart==0.0.6
+slowapi==0.1.9
+
+# 类型检查
+mypy==1.8.0
+
+# 测试
+pytest==7.4.3
+pytest-asyncio==0.23.3
+httpx==0.25.2

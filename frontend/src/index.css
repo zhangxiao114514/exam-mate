@@ -1,0 +1,42 @@
+:root {
+  /* 重置默认样式，使用Ant Design主题 */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* 移除可能与Ant Design冲突的颜色设置 */
+  color-scheme: light;
+}
+
+/* 重置body样式，确保布局正确 */
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  /* 移除居中样式，由应用布局控制 */
+  display: block;
+  place-items: normal;
+}
+
+/* 移除默认button样式，使用Ant Design按钮 */
+button {
+  font-family: inherit;
+}
+
+/* 移除默认a样式，使用Ant Design链接 */
+a {
+  text-decoration: inherit;
+}
+
+/* 移除默认h1样式，使用Ant Design标题组件 */
+h1 {
+  font-size: inherit;
+  line-height: inherit;
+}
